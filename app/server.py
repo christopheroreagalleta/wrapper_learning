@@ -41,7 +41,7 @@ APP_DIR = Path(__file__).resolve().parent
 READER_DIR = APP_DIR / "reader"
 
 CATEGORIES = ("notes", "tasks", "pres")  # las colecciones de siempre, sin lector.yaml
-READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js", "comfort.js", "byt-chat.js")  # lista cerrada: nada mas se sirve desde reader/
+READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js", "comfort.js", "byt-chat.js", "mobile-qr.js", "sw.js")  # lista cerrada: nada mas se sirve desde reader/
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".webp")  # lista cerrada, sin svg (puede traer scripts)
 KNOWHOW_MAX_ANSWER = 20000  # caracteres de una respuesta libre en /api/knowhow/check
 FUENTES_EXTS = {".md", ".html", ".pdf", ".py", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".svg", ".ipynb"}
@@ -134,9 +134,17 @@ def create_app(config=None):
     def favicon():
         return send_from_directory(READER_DIR, "favicon.svg", mimetype="image/svg+xml")
 
+    @flask_app.get("/manifest.json")
+    def manifest():
+        return send_from_directory(READER_DIR, "manifest.json", mimetype="application/manifest+json")
+
     @flask_app.get("/vendor/mermaid.min.js")
     def vendor_mermaid():
         return send_from_directory(READER_DIR / "vendor", "mermaid.min.js")
+
+    @flask_app.get("/vendor/qrcode.js")
+    def vendor_qrcode():
+        return send_from_directory(READER_DIR / "vendor", "qrcode.js")
 
     @flask_app.get("/<script>.js")
     def reader_script(script):

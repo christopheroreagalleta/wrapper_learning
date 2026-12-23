@@ -4,14 +4,23 @@
 <meta charset="UTF-8">
 <title>Notes &amp; Tasks — Lector</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Comfort Reader">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
 <script src="vendor/mermaid.min.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="breaks.js"></script>
 <script src="mastery.js"></script>
 <script src="dashboard.js"></script>
 <script src="decisiones.js"></script>
 <script src="comfort.js"></script>
 <script src="byt-chat.js"></script>
+<script src="mobile-qr.js"></script>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --text: #1b1b1b; --muted: #6b7280;
@@ -352,11 +361,29 @@
   .byt-foot textarea { flex: 1; resize: none; min-height: 38px; max-height: 110px; }
   .byt-foot button, #byt-close, #byt-mcp-toggle { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 11px; cursor: pointer; font-size: 12px; font-weight: 600; }
   #byt-close, #byt-mcp-toggle { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 4px 8px; font-weight: 500; }
-  #tour-modal {
+  #tour-modal, #mobile-qr-modal {
     position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 60;
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
-  #tour-modal.open { display: flex; }
+  #tour-modal.open, #mobile-qr-modal.open { display: flex; }
+  .qr-modal-card {
+    width: min(440px, 100%); background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .qr-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .qr-modal-head h3 { margin: 0; font-size: 16.5px; }
+  .qr-close-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 13px; }
+  .qr-modal-desc { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .qr-canvas-wrap { display: flex; justify-content: center; align-items: center; padding: 14px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+  #mobile-qr-canvas svg { width: 200px; height: 200px; display: block; }
+  .qr-url-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .qr-url-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .qr-url-row input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12px; }
+  .qr-url-row button, .qr-install-btn { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .qr-install-btn { width: 100%; justify-content: center; margin-bottom: 10px; }
+  .qr-local-warn { font-size: 12px; color: #b45309; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.45; }
+  .qr-ios-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .tour-card {
     width: min(480px, 100%); background: var(--panel); color: var(--text);
     border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
@@ -405,6 +432,7 @@
         <button class="reloadbtn" id="btn-breaks" aria-expanded="false" title="Recordatorio de descansos">☕ --:--</button>
         <button class="reloadbtn" id="btn-lang" title="Idioma / Language (ES / EN)">🌐 ES</button>
         <button class="sidebarbtn" id="btn-toggle-footer" aria-expanded="true">✕ Lector</button>
+        <button class="reloadbtn" id="btn-mobile-qr" title="Abrir en teléfono e instalar como App (PWA)">📱 Mobile / PWA</button>
         <button class="reloadbtn" id="btn-tour" title="Info y Tour guiado">❓ Tour</button>
       </div>
     </div>
@@ -2245,6 +2273,24 @@
         <button type="button" id="tour-next">Siguiente →</button>
       </div>
     </div>
+  </div>
+</div>
+<div id="mobile-qr-modal" role="dialog" aria-modal="true" aria-labelledby="mobile-qr-title" aria-hidden="true">
+  <div class="qr-modal-card">
+    <div class="qr-modal-head">
+      <h3 id="mobile-qr-title">📱 Abrir en Teléfono e Instalar App (PWA)</h3>
+      <button type="button" class="qr-close-btn" id="mobile-qr-close" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="qr-modal-desc" id="mobile-qr-desc"></p>
+    <div class="qr-canvas-wrap"><div id="mobile-qr-canvas"></div></div>
+    <label class="qr-url-label" id="mobile-qr-url-label" for="mobile-qr-url">Enlace del QR</label>
+    <div class="qr-url-row">
+      <input type="text" id="mobile-qr-url" spellcheck="false">
+      <button type="button" id="mobile-qr-copy">Copiar enlace</button>
+    </div>
+    <button type="button" class="qr-install-btn" id="btn-pwa-install" style="display:none;">⬇ Instalar App (PWA)</button>
+    <div class="qr-local-warn" id="mobile-qr-local-warn" style="display:none;"></div>
+    <p class="qr-ios-hint" id="mobile-qr-ios-hint"></p>
   </div>
 </div>
 </body>

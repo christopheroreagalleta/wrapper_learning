@@ -115,12 +115,23 @@ def test_version_does_not_leak_file_names_or_content(client, app_dir):
 
 @pytest.mark.parametrize("script, marker", [
     ("breaks.js", "ReaderBreaks"), ("mastery.js", "ReaderMastery"), ("dashboard.js", "ReaderDashboard"),
-    ("decisiones.js", "ReaderDecisiones"), ("comfort.js", "ReaderComfort"), ("byt-chat.js", "__SCHOOL_DATA__")])
+    ("decisiones.js", "ReaderDecisiones"), ("comfort.js", "ReaderComfort"), ("byt-chat.js", "__SCHOOL_DATA__"),
+    ("mobile-qr.js", "ReaderMobileQR"), ("sw.js", "comfort-reader-v1")])
 def test_reader_scripts_are_served(client, script, marker):
     r = client.get("/" + script)
     assert r.status_code == 200
     assert marker in r.get_data(as_text=True)
     assert "javascript" in r.headers["Content-Type"]
+
+
+def test_pwa_manifest_and_qrcode_vendor_are_served(client):
+    r_manifest = client.get("/manifest.json")
+    assert r_manifest.status_code == 200
+    data = r_manifest.get_json()
+    assert data["display"] == "standalone"
+    r_qr = client.get("/vendor/qrcode.js")
+    assert r_qr.status_code == 200
+    assert "qrcode" in r_qr.get_data(as_text=True)
 
 
 def test_other_reader_files_are_not_served(client):
