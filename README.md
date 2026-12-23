@@ -62,11 +62,11 @@ Con `host: 0.0.0.0` en `lector.yaml` también abre desde otro equipo en la misma
 wrapper_learning/
 ├── app/                     # Motor del lector Flask, MCP y pruebas
 │   ├── configuracion.py     # Lee y valida lector.yaml
-│   ├── server.py            # Servidor web (/api/data, /api/config, /fuente/...)
+│   ├── server.py            # Servidor web (/api/data, /api/config, /fuente/..., /<col>/img/...)
 │   ├── mcp_memoria.py       # Servidor MCP (listar, buscar, leer, skills_listar, skill_cargar, rutas)
 │   ├── decisiones.py        # Pila de decisiones abiertas por task
 │   ├── scorer.py            # Evaluador de cobertura contra knowhow JSON
-│   └── reader/              # UI web (Mermaid, texto a voz, visor de fuentes, botón regresar)
+│   └── reader/              # UI web (comfort.js, modo foco, regla de lectura, Mermaid, TTS palabra por palabra, img/)
 ├── seed/                    # Plantilla inicial agnóstica
 │   ├── memoria/             # notas/, tasks/, pres/, knowhow/ y lector.yaml base
 │   ├── skills/              # 7 skills genéricas de metodología y flujo
