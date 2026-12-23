@@ -380,23 +380,32 @@ def proyecto(tmp_path, monkeypatch):
     return tmp_path / "proyecto"
 
 
-def test_api_config_lists_the_yaml_collections_without_their_paths(proyecto):
+def test_api_config_lists_the_yaml_collections_without_their_paths(proyecto, monkeypatch):
+    monkeypatch.delenv("FUENTES_HOST_ROOT", raising=False)
     client = yaml_app(proyecto)
     r = client.get("/api/config")
     assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
     assert r.get_json() == {"colecciones": [{"id": "inv", "titulo": "Investigaciones", "color": "#123456"},
                                             {"id": "apuntes", "titulo": "Apuntes", "color": None}],
-                            "decisiones": "inv"}
+                            "decisiones": "inv",
+                            "fuentes_host_root": ""}
     body = r.get_data(as_text=True)
     assert "docs" not in body and "proyecto" not in body
 
 
-def test_api_config_without_yaml_is_the_usual_three(client):
+def test_api_config_without_yaml_is_the_usual_three(client, monkeypatch):
+    monkeypatch.delenv("FUENTES_HOST_ROOT", raising=False)
     assert client.get("/api/config").get_json() == {
         "colecciones": [{"id": "notes", "titulo": "Notes", "color": None},
                         {"id": "tasks", "titulo": "Tasks", "color": None},
                         {"id": "pres", "titulo": "Presentaciones", "color": None}],
-        "decisiones": "tasks"}
+        "decisiones": "tasks",
+        "fuentes_host_root": ""}
+
+
+def test_api_config_strips_trailing_slash_from_fuentes_host_root(client, monkeypatch):
+    monkeypatch.setenv("FUENTES_HOST_ROOT", "/srv/proyectos/demo/")
+    assert client.get("/api/config").get_json()["fuentes_host_root"] == "/srv/proyectos/demo"
 
 
 def test_api_data_lists_the_yaml_collections_and_nothing_else(proyecto):
