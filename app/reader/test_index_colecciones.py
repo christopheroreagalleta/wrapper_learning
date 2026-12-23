@@ -35,7 +35,9 @@ CONFIG = {"colecciones": [{"id": "inv", "titulo": "Investigaciones", "color": "#
           "decisiones": "inv"}
 DATA = {"generated_at": "2026-11-02 10:00:00",
         "inv": [{"name": "52_caso.md", "content": TASK}], "inv_html": [{"name": "deck.html"}],
-        "apuntes": [{"name": "a.md", "content": "# A\n\nhola mundo"}, {"name": "b.md", "content": "# B\n\notra cosa"}],
+        "apuntes": [{"name": "a.md", "content": '# A\n\nhola mundo\n\n![Mapa "uno" <b>](img/mapa.png)\n\n'
+                                                 '![externa](http://ejemplo.test/x.png)\n\n![fuera](../secreto.png)\n'},
+                    {"name": "b.md", "content": "# B\n\notra cosa"}],
         "apuntes_html": []}
 DEFAULT_DATA = {"generated_at": "2026-11-02 10:00:00", "notes": [{"name": "1.0_A.md", "content": "# A"}],
                 "tasks": [], "pres": [], "notes_html": [], "tasks_html": [], "pres_html": [{"name": "deck.html"}]}
@@ -96,6 +98,7 @@ DRIVER = r"""
   q('.group-title[data-cat="apuntes"]').click(); await sleep(50);
   qa('#list-apuntes .file-item')[0].click(); await sleep(50);
   R.opened = [txt('#current-file'), txt('#doc h1')];
+  R.images = qa('#doc img').map(function (e) { return [e.getAttribute('src'), e.getAttribute('alt')]; });
   var box = q('#search-box');
   box.value = 'mundo'; box.dispatchEvent(new Event('input')); await sleep(300);
   R.search = qa('.file-item').filter(function (e) { return e.style.display !== 'none'; }).map(function (e) { return e.textContent; });
@@ -164,6 +167,8 @@ EXPECTED = {
     "inv_items": ["52_caso.md", "deck.html  ↗"],
     "html_link": "../inv/deck.html",
     "opened": ["(apuntes) a.md", "A"],
+    # solo img/ de su propia coleccion; el alt con comillas y etiquetas no rompe el atributo; nada externo
+    "images": [["../apuntes/img/mapa.png", 'Mapa "uno" <b>']],
     "search": ["a.md"],
     "next_opens_in_its_collection": ["(inv) 52_caso.md", 1],
 }

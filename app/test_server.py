@@ -115,7 +115,7 @@ def test_version_does_not_leak_file_names_or_content(client, app_dir):
 
 @pytest.mark.parametrize("script, marker", [
     ("breaks.js", "ReaderBreaks"), ("mastery.js", "ReaderMastery"), ("dashboard.js", "ReaderDashboard"),
-    ("decisiones.js", "ReaderDecisiones")])
+    ("decisiones.js", "ReaderDecisiones"), ("comfort.js", "ReaderComfort")])
 def test_reader_scripts_are_served(client, script, marker):
     r = client.get("/" + script)
     assert r.status_code == 200
@@ -439,6 +439,42 @@ def test_html_of_a_yaml_collection_is_served_and_the_usual_folders_are_not(proye
     assert client.get("/inv/deck.html").status_code == 200
     assert client.get("/apuntes/deck.html").status_code == 404
     assert client.get("/pres/viejo.html").status_code == 404
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+
+
+def test_image_of_a_yaml_collection_is_served_with_its_type(proyecto):
+    client = yaml_app(proyecto)
+    (proyecto / "docs" / "inv" / "img").mkdir()
+    (proyecto / "docs" / "inv" / "img" / "mapa.png").write_bytes(PNG)
+    r = client.get("/inv/img/mapa.png")
+    assert r.status_code == 200 and r.mimetype == "image/png" and r.data == PNG
+
+
+def test_image_of_the_usual_notes_folder_is_served_without_yaml(client):
+    (server.APP_DIR / "notes" / "img").mkdir()
+    (server.APP_DIR / "notes" / "img" / "mapa.png").write_bytes(PNG)
+    assert client.get("/notes/img/mapa.png").status_code == 200
+
+
+def test_images_are_only_served_from_declared_collections_and_allowed_types(proyecto):
+    client = yaml_app(proyecto)
+    img = proyecto / "docs" / "inv" / "img"
+    img.mkdir()
+    (img / "mapa.png").write_bytes(PNG)
+    for name in ("nota.md", "dibujo.svg", "script.py", "datos.json"):
+        (img / name).write_text("no deberia verse", encoding="utf-8")
+    (proyecto / "docs" / "inv" / "secreto.png").write_bytes(PNG)  # fuera de img/
+    (server.APP_DIR / "notes" / "img").mkdir()
+    (server.APP_DIR / "notes" / "img" / "viejo.png").write_bytes(PNG)
+    for url in ("/apuntes/img/mapa.png",        # la imagen es de otra coleccion
+                "/desconocida/img/mapa.png",    # coleccion que el yaml no declara
+                "/notes/img/viejo.png",         # carpeta de siempre que el yaml no declara
+                "/inv/img/falta.png",           # no existe
+                "/inv/img/nota.md", "/inv/img/dibujo.svg", "/inv/img/script.py", "/inv/img/datos.json",
+                "/inv/img/..%5Csecreto.png", "/inv/img/%2e%2e%2fsecreto.png", "/inv/img/..", "/inv/secreto.png"):
+        assert client.get(url).status_code == 404, url
 
 
 def test_api_decisiones_reads_the_collection_the_yaml_names(proyecto):

@@ -41,7 +41,8 @@ APP_DIR = Path(__file__).resolve().parent
 READER_DIR = APP_DIR / "reader"
 
 CATEGORIES = ("notes", "tasks", "pres")  # las colecciones de siempre, sin lector.yaml
-READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js")  # lista cerrada: nada mas se sirve desde reader/
+READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js", "comfort.js")  # lista cerrada: nada mas se sirve desde reader/
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".webp")  # lista cerrada, sin svg (puede traer scripts)
 KNOWHOW_MAX_ANSWER = 20000  # caracteres de una respuesta libre en /api/knowhow/check
 FUENTES_EXTS = {".md", ".html", ".pdf", ".py", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".svg", ".ipynb"}
 FUENTES_TEXT_EXTS = {".md", ".py", ".txt", ".yaml", ".yml"}
@@ -228,6 +229,19 @@ def create_app(config=None):
         if ext in FUENTES_TEXT_EXTS:
             return send_file(target, mimetype="text/plain; charset=utf-8")
         return send_file(target)
+
+    @flask_app.get("/<category>/img/<name>")
+    def category_image(category, name):
+        # Las imagenes de una nota viven en img/ dentro de su coleccion. Solo tipos de imagen sin
+        # scripts (no svg), solo esa carpeta y solo colecciones declaradas.
+        col = cfg.coleccion(category)
+        if (col is None or "/" in name or "\\" in name or ".." in name
+                or Path(name).suffix.lower() not in IMAGE_TYPES):
+            abort(404)
+        folder = col.ruta / "img"
+        if not (folder / name).is_file():
+            abort(404)
+        return send_from_directory(folder, name)
 
     return flask_app
 
