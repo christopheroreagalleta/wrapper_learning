@@ -144,7 +144,7 @@
   function callGemini(apiKey, userPrompt, onToolLog) {
     var contents = [{ role: "user", parts: [{ text: userPrompt }] }];
     var tools = [{ functionDeclarations: TOOL_DEFS }];
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);
 
     function step(depth) {
       if (depth > 4) return Promise.resolve("Reached maximum tool call depth.");
