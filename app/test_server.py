@@ -115,7 +115,7 @@ def test_version_does_not_leak_file_names_or_content(client, app_dir):
 
 @pytest.mark.parametrize("script, marker", [
     ("breaks.js", "ReaderBreaks"), ("mastery.js", "ReaderMastery"), ("dashboard.js", "ReaderDashboard"),
-    ("decisiones.js", "ReaderDecisiones"), ("comfort.js", "ReaderComfort")])
+    ("decisiones.js", "ReaderDecisiones"), ("comfort.js", "ReaderComfort"), ("byt-chat.js", "__SCHOOL_DATA__")])
 def test_reader_scripts_are_served(client, script, marker):
     r = client.get("/" + script)
     assert r.status_code == 200

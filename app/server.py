@@ -41,7 +41,7 @@ APP_DIR = Path(__file__).resolve().parent
 READER_DIR = APP_DIR / "reader"
 
 CATEGORIES = ("notes", "tasks", "pres")  # las colecciones de siempre, sin lector.yaml
-READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js", "comfort.js")  # lista cerrada: nada mas se sirve desde reader/
+READER_SCRIPTS = ("breaks.js", "mastery.js", "dashboard.js", "decisiones.js", "comfort.js", "byt-chat.js")  # lista cerrada: nada mas se sirve desde reader/
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".webp")  # lista cerrada, sin svg (puede traer scripts)
 KNOWHOW_MAX_ANSWER = 20000  # caracteres de una respuesta libre en /api/knowhow/check
 FUENTES_EXTS = {".md", ".html", ".pdf", ".py", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".svg", ".ipynb"}

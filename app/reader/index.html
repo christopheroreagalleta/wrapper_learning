@@ -11,6 +11,7 @@
 <script src="dashboard.js"></script>
 <script src="decisiones.js"></script>
 <script src="comfort.js"></script>
+<script src="byt-chat.js"></script>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --text: #1b1b1b; --muted: #6b7280;
@@ -321,6 +322,49 @@
     background: var(--panel); border: 1px solid var(--accent); color: var(--accent); border-radius: 999px;
     padding: 5px 12px; font-size: 12.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.22); margin: 4px 0 0 0; }
   .fuente-back-btn:hover { background: var(--accent); color: #0b1020; }
+  #byt-drawer {
+    position: fixed; top: 52px; right: 0; bottom: 0; width: min(390px, 100vw);
+    background: var(--panel); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(0,0,0,.22); z-index: 40;
+    display: flex; flex-direction: column; transform: translateX(105%);
+    transition: transform .22s ease;
+  }
+  #byt-drawer.open { transform: translateX(0); }
+  .byt-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 13.5px; }
+  .byt-controls { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .byt-row { display: flex; gap: 6px; }
+  .byt-controls select, .byt-controls input, .byt-foot textarea {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 12.5px;
+  }
+  .byt-controls input { flex: 1; min-width: 0; }
+  #byt-mcp-box { display: none; background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px; font-size: 11px; overflow-x: auto; }
+  #byt-log { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.48; }
+  .byt-msg { padding: 8px 10px; border-radius: 9px; white-space: pre-wrap; word-break: break-word; }
+  .byt-user { background: var(--accent); color: #fff; align-self: flex-end; max-width: 88%; }
+  .byt-bot { background: var(--code-bg); color: var(--text); align-self: flex-start; max-width: 95%; border: 1px solid var(--border); }
+  .byt-tool { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); padding: 3px 6px; }
+  .byt-err { background: rgba(198,40,40,.12); color: var(--danger); border: 1px solid rgba(198,40,40,.3); font-size: 12px; }
+  .byt-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 6px; align-items: flex-end; }
+  .byt-foot textarea { flex: 1; resize: none; min-height: 38px; max-height: 110px; }
+  .byt-foot button, #byt-close, #byt-mcp-toggle { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 11px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  #byt-close, #byt-mcp-toggle { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 4px 8px; font-weight: 500; }
+  #tour-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #tour-modal.open { display: flex; }
+  .tour-card {
+    width: min(480px, 100%); background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .tour-step { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+  .tour-card h3 { margin: 6px 0 8px; font-size: 18px; }
+  .tour-card p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tour-actions button { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .tour-actions button.sec { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .tour-highlight { outline: 2px solid var(--accent) !important; outline-offset: 2px; box-shadow: 0 0 0 4px var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -337,6 +381,9 @@
     <button class="reloadbtn" id="btn-ruler" title="Regla de lectura" aria-pressed="false">📏</button>
     <button class="reloadbtn" id="btn-focus" title="Modo foco (tecla F)" aria-pressed="false">🎯</button>
     <button class="reloadbtn" id="btn-breaks" aria-expanded="false" title="Recordatorio de descansos">☕ --:--</button>
+    <button class="reloadbtn" id="btn-lang" title="Idioma / Language (ES / EN)">🌐 ES</button>
+    <button class="reloadbtn" id="btn-tour" title="Info y Tour guiado">❓ Tour</button>
+    <button class="reloadbtn" id="btn-byt-chat" title="Asistente IA con tu API Key (Bring Your Own Token)">🤖 Ask AI (BYT)</button>
   </header>
 
   <div id="breaks-panel" role="dialog" aria-label="Recordatorio de descansos">
@@ -746,6 +793,7 @@
     activeFileName = entry.name;
     activeKey = category + "/" + entry.name;
     activeContent = entry.content;
+    window.__SCHOOL_ACTIVE_DOC__ = { collection: category, name: entry.name, content: entry.content };
     if (category !== "fuente") {
       saveUIState({ lastFile: { category: category, name: entry.name } });
     }
@@ -1089,16 +1137,26 @@
     btnPlay.disabled = !on || !synth;
   }
 
-  // Prioriza es-AR / es-UY, y dentro de esas, nombres con pistas de voz femenina.
-  // No hay forma de consultar el género real desde la API -- solo el lang y el
-  // nombre que exponga el motor de voces de este equipo/navegador.
+  var READER_LANG_KEY = "reader-lang";
+  var currentLang = "es";
+  try {
+    var savedLang = localStorage.getItem(READER_LANG_KEY);
+    if (savedLang === "en" || savedLang === "es") currentLang = savedLang;
+  } catch (e) {}
+
   function scoreVoice(v) {
     var lang = (v.lang || "").toLowerCase();
     var name = (v.name || "").toLowerCase();
     var score = 0;
-    if (lang === "es-ar") score += 100;
-    else if (lang === "es-uy") score += 90;
-    else if (lang.indexOf("es") === 0) score += 10;
+    if (currentLang === "en") {
+      if (lang === "en-us") score += 100;
+      else if (lang === "en-gb") score += 90;
+      else if (lang.indexOf("en") === 0) score += 60;
+    } else {
+      if (lang === "es-ar") score += 100;
+      else if (lang === "es-uy") score += 90;
+      else if (lang.indexOf("es") === 0) score += 10;
+    }
     if (/female|mujer|femenin/.test(name)) score += 5;
     if (/male|hombre|masculin/.test(name) && !/female/.test(name)) score -= 5;
     return score;
@@ -1341,6 +1399,7 @@
 
   function applyData(data, live) {
     DATA = data;
+    window.__SCHOOL_DATA__ = data;
     document.getElementById("generated-at").textContent = DATA.generated_at
       ? (live ? "Actualizado: " : "Generado: ") + DATA.generated_at
       : "";
@@ -2016,7 +2075,112 @@
       })
       .catch(function () {});
   });
+
+  // ---------- Idioma UI + Voz (ES / EN) ----------
+  (function () {
+    var btnLang = document.getElementById("btn-lang");
+    if (!btnLang) return;
+    function applyLang(l) {
+      currentLang = l === "en" ? "en" : "es";
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem(READER_LANG_KEY, currentLang); } catch (e) {}
+      var isEn = currentLang === "en";
+      btnLang.textContent = isEn ? "🌐 EN" : "🌐 ES";
+      if (btnPlay && synth) btnPlay.textContent = isEn ? "▶️ Read aloud" : "▶️ Leer en voz alta";
+      if (btnPause) btnPause.textContent = isEn ? "⏸️ Pause" : "⏸️ Pausar";
+      if (btnStop) btnStop.textContent = isEn ? "⏹️ Stop" : "⏹️ Detener";
+      if (typeof pickBestVoice === "function") pickBestVoice();
+    }
+    btnLang.addEventListener("click", function () {
+      if (synth) synth.cancel();
+      applyLang(currentLang === "es" ? "en" : "es");
+    });
+    if (currentLang === "en") applyLang("en");
+  })();
+
+  // ---------- Tour guiado ----------
+  (function () {
+    var modal = document.getElementById("tour-modal");
+    var btnTour = document.getElementById("btn-tour");
+    var stepEl = document.getElementById("tour-step-label");
+    var titleEl = document.getElementById("tour-title");
+    var descEl = document.getElementById("tour-desc");
+    var btnPrev = document.getElementById("tour-prev");
+    var btnNext = document.getElementById("tour-next");
+    var btnSkip = document.getElementById("tour-skip");
+    if (!modal || !btnTour) return;
+    var STEPS = [
+      { target: "btn-toggle-sidebar", title: "1. Colecciones y Buscador", desc: "Despliega la barra lateral para navegar por tus notas, tasks, presentaciones y buscar por contenido." },
+      { target: "btn-decisiones", title: "2. Pila de Decisiones", desc: "Consulta qué decisiones faltan por tomar en cada investigación y salta directo al bloque dentro de la nota." },
+      { target: "btn-focus", title: "3. Lectura Confortable", desc: "Activa Modo Foco (tecla F), Regla de Lectura (📏), temas Claro/Sepia/Carbón (🎨) y pausas 20-20-20 (☕)." },
+      { target: "btn-play", title: "4. Leer en Voz Alta (ES / EN)", desc: "Escucha desde el párrafo visible con resaltado palabra por palabra. Cambia idioma de interfaz y voz con 🌐 ES / EN." },
+      { target: "btn-byt-chat", title: "5. Ask AI (BYT · MCP)", desc: "Pega tu API Key de Gemini, OpenAI o Claude para consultar tus notas con tools locales (listar, buscar, leer, documento_actual)." }
+    ];
+    var idx = 0, lastTarget = null;
+    function clearHL() { if (lastTarget) lastTarget.classList.remove("tour-highlight"); lastTarget = null; }
+    function render() {
+      clearHL();
+      var s = STEPS[idx];
+      stepEl.textContent = "Paso " + (idx + 1) + " de " + STEPS.length;
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc;
+      btnPrev.style.visibility = idx === 0 ? "hidden" : "visible";
+      btnNext.textContent = idx === STEPS.length - 1 ? "Listo" : "Siguiente →";
+      var el = document.getElementById(s.target);
+      if (el) { el.classList.add("tour-highlight"); lastTarget = el; }
+    }
+    btnTour.addEventListener("click", function () { idx = 0; modal.classList.add("open"); render(); });
+    function close() { clearHL(); modal.classList.remove("open"); }
+    btnSkip.addEventListener("click", close);
+    modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+    btnPrev.addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
+    btnNext.addEventListener("click", function () { if (idx < STEPS.length - 1) { idx++; render(); } else { close(); } });
+  })();
 })();
 </script>
+<aside id="byt-drawer" aria-label="Bring Your Own Token AI Assistant">
+  <div class="byt-head">
+    <span>🤖 Asistente IA (BYT · MCP)</span>
+    <div class="byt-row">
+      <button type="button" id="byt-mcp-toggle" title="MCP Endpoint">🔌 MCP</button>
+      <button type="button" id="byt-close" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="byt-controls">
+    <div class="byt-row">
+      <select id="byt-provider" aria-label="Proveedor LLM">
+        <option value="gemini">Google Gemini (2.5 Flash)</option>
+        <option value="openai">OpenAI (GPT-4o Mini)</option>
+        <option value="claude">Anthropic Claude (Sonnet)</option>
+      </select>
+      <input type="password" id="byt-key" placeholder="Pega tu API Key (solo local)">
+    </div>
+    <div id="byt-mcp-box">
+      <strong>Servidor MCP local:</strong>
+      <pre style="margin:6px 0 0;white-space:pre-wrap;">http://localhost:8001/mcp</pre>
+    </div>
+  </div>
+  <div id="byt-log">
+    <div class="byt-msg byt-bot">Bring Your Own Token (BYT): pega tu API Key arriba y pregunta sobre tus notas o decisiones. Uso <code>listar</code>, <code>buscar</code>, <code>leer</code> y <code>documento_actual</code> en tu navegador.</div>
+  </div>
+  <div class="byt-foot">
+    <textarea id="byt-prompt" rows="2" placeholder="Pregunta sobre esta nota o busca en tus colecciones..."></textarea>
+    <button type="button" id="byt-send">Enviar</button>
+  </div>
+</aside>
+<div id="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+  <div class="tour-card">
+    <div class="tour-step" id="tour-step-label">Paso 1 de 5</div>
+    <h3 id="tour-title"></h3>
+    <p id="tour-desc"></p>
+    <div class="tour-actions">
+      <button type="button" class="sec" id="tour-skip">Cerrar</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="sec" id="tour-prev">← Atrás</button>
+        <button type="button" id="tour-next">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
