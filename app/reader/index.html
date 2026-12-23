@@ -2122,7 +2122,7 @@
   })();
 
   // ---------- Tour guiado ----------
-  (function () {
+  function setupTour() {
     var modal = document.getElementById("tour-modal");
     var btnTour = document.getElementById("btn-tour");
     var stepEl = document.getElementById("tour-step-label");
@@ -2135,8 +2135,8 @@
     var STEPS = [
       { target: "btn-toggle-sidebar", title: "1. Colecciones y Buscador", desc: "Despliega la barra lateral para navegar por tus notas, tasks, presentaciones y buscar por contenido." },
       { target: "btn-decisiones", title: "2. Pila de Decisiones", desc: "Consulta qué decisiones faltan por tomar en cada investigación y salta directo al bloque dentro de la nota." },
-      { target: "btn-focus", title: "3. Lectura Confortable", desc: "Activa Modo Foco (tecla F), Regla de Lectura (📏), temas Claro/Sepia/Carbón (🎨) y pausas 20-20-20 (☕)." },
-      { target: "btn-play", title: "4. Leer en Voz Alta (ES / EN)", desc: "Escucha desde el párrafo visible con resaltado palabra por palabra. Cambia idioma de interfaz y voz con 🌐 ES / EN." },
+      { target: "btn-tools-menu", title: "3. Lectura Confortable", desc: "Abre Tools (⚙️) para activar Modo Foco (tecla F), Regla de Lectura, temas Claro/Sepia/Carbón y pausas 20-20-20." },
+      { target: "btn-play", title: "4. Leer en Voz Alta (ES / EN)", desc: "Escucha desde el párrafo visible con resaltado palabra por palabra. Cambia idioma de interfaz y voz en Tools → ES / EN." },
       { target: "btn-byt-chat", title: "5. Ask AI (BYT · MCP)", desc: "Pega tu API Key de Gemini, OpenAI o Claude para consultar tus notas con tools locales (listar, buscar, leer, documento_actual)." }
     ];
     var idx = 0, lastTarget = null;
@@ -2152,13 +2152,22 @@
       var el = document.getElementById(s.target);
       if (el) { el.classList.add("tour-highlight"); lastTarget = el; }
     }
-    btnTour.addEventListener("click", function () { idx = 0; modal.classList.add("open"); render(); });
+    btnTour.addEventListener("click", function () {
+      var tm = document.getElementById("tools-menu");
+      if (tm) tm.classList.remove("open");
+      idx = 0; modal.classList.add("open"); render();
+    });
     function close() { clearHL(); modal.classList.remove("open"); }
     btnSkip.addEventListener("click", close);
     modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
     btnPrev.addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
     btnNext.addEventListener("click", function () { if (idx < STEPS.length - 1) { idx++; render(); } else { close(); } });
-  })();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupTour);
+  } else {
+    setupTour();
+  }
 
   // ---------- Tools dropdown ----------
   (function () {
