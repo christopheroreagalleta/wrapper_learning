@@ -116,7 +116,8 @@
   #doc pre code { background: none; padding: 0; }
   #doc img.doc-img { display: block; max-width: 100%; height: auto; margin: 14px 0; border-radius: 6px; }
   #doc blockquote { border-left: 3px solid var(--accent); margin: 12px 0; padding: 4px 14px; color: var(--muted); }
-  #doc table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 17.5px; }
+  #doc .table-wrap { overflow-x: auto; margin: 14px 0; }
+  #doc table { border-collapse: collapse; width: 100%; margin: 0; font-size: 16.5px; }
   #doc th, #doc td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
   #doc th { background: var(--code-bg); }
   #doc hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
@@ -1020,7 +1021,12 @@
       if (/^\s*$/.test(line)) { closeList(); i++; continue; }
 
       var h = line.match(/^(#{1,6})\s+(.*)$/);
-      if (h) { closeList(); html.push("<h" + h[1].length + ">" + inline(h[2]) + "</h" + h[1].length + ">"); i++; continue; }
+      if (h) {
+        closeList();
+        var hSlug = h[2].toLowerCase().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\uFE0F]/gu, "").replace(/[^a-z0-9\s-]/g, "").replace(/\s/g, "-");
+        html.push("<h" + h[1].length + " id=\"" + escapeHtml(hSlug) + "\">" + inline(h[2]) + "</h" + h[1].length + ">");
+        i++; continue;
+      }
 
       if (/^\s*(-{3,}|_{3,}|\*{3,})\s*$/.test(line)) { closeList(); html.push("<hr>"); i++; continue; }
 
@@ -1043,9 +1049,9 @@
           rows.push(lines[i].trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }));
           i++;
         }
-        var t = "<table><thead><tr>" + headerCells.map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        var t = "<div class=\"table-wrap\"><table><thead><tr>" + headerCells.map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
         rows.forEach(function (r) { t += "<tr>" + r.map(function (c) { return "<td>" + inline(c) + "</td>"; }).join("") + "</tr>"; });
-        t += "</tbody></table>";
+        t += "</tbody></table></div>";
         html.push(t);
         continue;
       }
@@ -1082,6 +1088,7 @@
       var para = [line];
       i++;
       while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,6})\s+/.test(lines[i]) &&
+             !/^\s*(-{3,}|_{3,}|\*{3,})\s*$/.test(lines[i]) && !/^\s*\|.*\|\s*$/.test(lines[i]) &&
              !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !isCodeMark(lines[i]) &&
              !isTagMark(lines[i]) && !/^\s*&gt;\s?/.test(lines[i])) {
         para.push(lines[i]); i++;
