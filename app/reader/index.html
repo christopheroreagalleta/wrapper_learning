@@ -368,25 +368,45 @@
   .tour-actions button { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .tour-actions button.sec { background: transparent; color: var(--muted); border: 1px solid var(--border); }
   .tour-highlight { outline: 2px solid var(--accent) !important; outline-offset: 2px; box-shadow: 0 0 0 4px var(--accent-soft); }
+  .tools-wrap { position: relative; }
+  .tools-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 220px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22); padding: 6px; z-index: 45;
+    display: none; flex-direction: column; gap: 4px;
+  }
+  .tools-menu.open { display: flex; }
+  .tools-menu .reloadbtn, .tools-menu .sidebarbtn {
+    width: 100%; justify-content: flex-start; text-align: left; display: flex; align-items: center; gap: 8px;
+    background: transparent; border: 1px solid transparent; padding: 7px 10px; border-radius: 7px; font-size: 12.5px; color: var(--text);
+  }
+  .tools-menu .reloadbtn:hover, .tools-menu .sidebarbtn:hover {
+    background: var(--accent-soft); border-color: var(--border);
+  }
 </style>
 </head>
 <body>
 <div id="app" class="sidebar-collapsed">
   <header>
     <button class="sidebarbtn" id="btn-toggle-sidebar" aria-expanded="false">☰ Notas</button>
-    <button class="sidebarbtn" id="btn-toggle-footer" aria-expanded="true">✕ Lector</button>
     <button class="sidebarbtn" id="btn-dashboard" title="Dashboard de dominio: que te falta para dominar las fuentes de verdad">📊 Dominio</button>
     <button class="sidebarbtn" id="btn-decisiones" title="Decisiones: que le falta decidir a cada task">🧭 Decisiones</button>
     <h1>Lector <span>· notes &amp; tasks</span></h1>
     <span id="generated-at"></span>
     <span class="reloadbtn" id="blocks-chip" style="display:none;" title="Bloque actual (clic para ver los bloques)"></span>
-    <button class="reloadbtn" id="btn-theme" title="Tema">🎨</button>
-    <button class="reloadbtn" id="btn-ruler" title="Regla de lectura" aria-pressed="false">📏</button>
-    <button class="reloadbtn" id="btn-focus" title="Modo foco (tecla F)" aria-pressed="false">🎯</button>
-    <button class="reloadbtn" id="btn-breaks" aria-expanded="false" title="Recordatorio de descansos">☕ --:--</button>
-    <button class="reloadbtn" id="btn-lang" title="Idioma / Language (ES / EN)">🌐 ES</button>
-    <button class="reloadbtn" id="btn-tour" title="Info y Tour guiado">❓ Tour</button>
-    <button class="reloadbtn" id="btn-byt-chat" title="Asistente IA con tu API Key (Bring Your Own Token)">🤖 Ask AI (BYT)</button>
+    <button class="reloadbtn" id="btn-byt-chat" title="Asistente IA con tu API Key (Bring Your Own Token)">🤖 Ask AI</button>
+    <div class="tools-wrap">
+      <button class="reloadbtn" id="btn-tools-menu" aria-expanded="false">⚙️ Tools ▾</button>
+      <div class="tools-menu" id="tools-menu">
+        <button class="reloadbtn" id="btn-focus" title="Modo foco (tecla F)" aria-pressed="false">🎯 Modo Foco (F)</button>
+        <button class="reloadbtn" id="btn-ruler" title="Regla de lectura" aria-pressed="false">📏 Regla</button>
+        <button class="reloadbtn" id="btn-theme" title="Tema">🎨 Tema</button>
+        <button class="reloadbtn" id="btn-breaks" aria-expanded="false" title="Recordatorio de descansos">☕ --:--</button>
+        <button class="reloadbtn" id="btn-lang" title="Idioma / Language (ES / EN)">🌐 ES</button>
+        <button class="sidebarbtn" id="btn-toggle-footer" aria-expanded="true">✕ Lector</button>
+        <button class="reloadbtn" id="btn-tour" title="Info y Tour guiado">❓ Tour</button>
+      </div>
+    </div>
   </header>
 
   <div id="breaks-panel" role="dialog" aria-label="Recordatorio de descansos">
@@ -2138,6 +2158,24 @@
     modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
     btnPrev.addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
     btnNext.addEventListener("click", function () { if (idx < STEPS.length - 1) { idx++; render(); } else { close(); } });
+  })();
+
+  // ---------- Tools dropdown ----------
+  (function () {
+    var btn = document.getElementById("btn-tools-menu");
+    var menu = document.getElementById("tools-menu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = menu.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", function (e) {
+      if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== btn) {
+        menu.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
   })();
 })();
 </script>
