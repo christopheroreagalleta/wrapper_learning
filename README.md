@@ -66,7 +66,7 @@ wrapper_learning/
 │   ├── mcp_memoria.py       # Servidor MCP (listar, buscar, leer, skills_listar, skill_cargar, rutas)
 │   ├── decisiones.py        # Pila de decisiones abiertas por task
 │   ├── scorer.py            # Evaluador de cobertura contra knowhow JSON
-│   └── reader/              # UI web (comfort.js, modo foco, regla de lectura, Mermaid, TTS palabra por palabra, img/)
+│   └── reader/              # UI web (comfort.js, byt-chat.js BYT/MCP, modo foco, regla, EN/ES, Tour, Tools, img/)
 ├── seed/                    # Plantilla inicial agnóstica
 │   ├── memoria/             # notas/, tasks/, pres/, knowhow/ y lector.yaml base
 │   ├── skills/              # 7 skills genéricas de metodología y flujo
